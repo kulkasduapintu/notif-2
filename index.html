@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notifikasi</title>
+  <style>
+    :root{
+      --bg: #f0f0f5;
+      --card-bg: #fff;
+      --title: #000;
+      --text: #333;
+      --muted: #777;
+      --accent: #007aff;
+      --radius: 18px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.dark{
+      --bg: #000;
+      --card-bg: #1c1c1e;
+      --title: #fff;
+      --text: #e5e5ea;
+      --muted: #8e8e93;
+      --accent: #0a84ff;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      height:100%;
+      width:100%;
+      background:var(--bg);
+      font-family:var(--font-family);
+      -webkit-font-smoothing:antialiased;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      transition:background .4s ease,color .4s ease;
+    }
+
+    .notif-card{
+      width:92%;
+      max-width:420px;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      box-shadow:0 8px 20px rgba(0,0,0,0.15);
+      padding:14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      transition:background .4s ease,color .4s ease,box-shadow .4s ease,transform .3s ease,opacity .3s ease;
+      animation:fadeIn .5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from{opacity:0;transform:translateY(20px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @keyframes fadeOut {
+      from{opacity:1;transform:translateY(0)}
+      to{opacity:0;transform:translateY(-20px)}
+    }
+
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .app-name{font-weight:600;font-size:14px;color:var(--title)}
+    .time{font-size:12px;color:var(--muted)}
+
+    .title{font-size:15px;font-weight:600;color:var(--title);transition:color .4s ease}
+    .message{font-size:14px;color:var(--text);line-height:1.4;transition:color .4s ease}
+
+    .actions{margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+    .btn{
+      padding:6px 14px;
+      border-radius:10px;
+      font-size:14px;
+      font-weight:500;
+      text-decoration:none;
+      cursor:pointer;
+      transition:background .4s ease,color .4s ease,transform .2s ease
+    }
+    .btn:hover{transform:scale(1.05)}
+    .btn.ok{background:var(--accent);color:#fff}
+    .btn.ignore{background:#ccc;color:#000}
+    .btn.end{background:#e74c3c;color:#fff}
+
+    body.dark .btn.ok{background:var(--accent);color:#fff}
+    body.dark .btn.ignore{background:#444;color:#fff}
+
+    .theme-toggle,.lang-toggle{
+      margin-bottom:10px;
+      cursor:pointer;
+      background:transparent;
+      border:1px solid var(--muted);
+      padding:6px 12px;
+      border-radius:8px;
+      color:var(--text);
+      font-size:14px;
+      transition:all .3s ease
+    }
+    .theme-toggle:hover,.lang-toggle:hover{background:rgba(0,0,0,0.05)}
+    body.dark .theme-toggle:hover,
+    body.dark .lang-toggle:hover{background:rgba(255,255,255,0.1)}
+
+    .top-controls{
+      position:absolute;
+      top:20px;
+      display:flex;
+      gap:10px;
+    }
+
+    @media(max-width:420px){
+      .notif-card{padding:12px 14px}
+      .title{font-size:14px}
+      .message{font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-controls">
+    <button class="theme-toggle" id="themeToggle">🌞Dark Mode</button>
+    <button class="lang-toggle" id="langToggle">ID</button>
+  </div>
+
+  <div class="notif-container" id="notifContainer"></div>
+
+  <script>
+    const CONFIGS = [
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Selamat malam Bu Woro😊, semoga dalam keadaan sehat ya bu🤗',
+        message_en: 'Good evening, Mrs. Woro😊, I hope you are in good health🤗',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Saya mau ngucapin, Selamat Ulang tahun Ibu🤗🥳🎉.. barakallah fii umrik✨❤️',
+        message_en: 'I want to say, Happy Birthday, Mom🤗🥳🎉.. barakallah fii umrik✨❤️',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Semoga sehat selalu, panjang umur, semakin dilancarkan rezekinya, dimudahkan segala urusannya, banyak dikelilingi orang-orang baik, intinya saya doakan semua yg terbaik buat ibu😊✨',
+        message_en: 'May you always be healthy, live a long life, have more prosperity, have all your affairs made easy, be surrounded by good people, in essence, I pray for all the best for you😊✨',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Sekali lagi, selamat ulang tahun Bu Woro❤️',
+        message_en: 'Once again, happy birthday, Mrs. Woro❤️',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Sayang Bu Woro banyak-banyak❤️😁',
+        message_en: 'ILU SM❤️😁',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      }
+    ];
+
+    let replyMessage_id = "Mau balas apa bu? hehe";
+    let replyMessage_en = "What do you want to reply, ma'am? Hehe.";
+    let currentIndex = 0;
+    let currentLang = 'id';
+
+    function showNotification(index){
+      const cfg = CONFIGS[index];
+      const container = document.getElementById('notifContainer');
+      container.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'notif-card';
+
+      const isLast = (index === CONFIGS.length - 1);
+
+      const appName = currentLang === 'id' ? cfg.app_name_id : cfg.app_name_en;
+      const name = currentLang === 'id' ? cfg.name_id : cfg.name_en;
+      const messageText = currentLang === 'id' ? cfg.message_id : cfg.message_en;
+      const timeText = currentLang === 'id' ? cfg.time_id : cfg.time_en;
+      const replyMessage = currentLang === 'id' ? replyMessage_id : replyMessage_en;
+
+      card.innerHTML = `
+        <div class="header">
+          <div class="app-name">${appName}</div>
+          <div class="time">${timeText}</div>
+        </div>
+        <div class="title">${name}</div>
+        <div class="message">${messageText}</div>
+        <div class="actions">
+          ${isLast
+            ? `<a class="btn ok" target="_blank" rel="noopener" href="https://wa.me/${cfg.phone}?text=${encodeURIComponent(replyMessage)}">${currentLang === 'id' ? 'Balas' : 'Reply'}</a>
+               <button class="btn ignore" id="ignoreBtn">${currentLang === 'id' ? 'Abaikan' : 'Ignore'}</button>`
+            : `<button class="btn ok" id="nextBtn">${currentLang === 'id' ? 'OK' : 'OK'}</button>`}
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      if(!isLast){
+        document.getElementById('nextBtn').addEventListener('click', ()=>{
+          currentIndex++;
+          showNotification(currentIndex);
+        });
+      } else {
+        document.getElementById('ignoreBtn').addEventListener('click', ()=>{
+          card.style.animation = 'fadeOut .5s ease forwards';
+          setTimeout(()=>{
+            container.innerHTML = '';
+            const thanks = document.createElement('div');
+            thanks.className = 'notif-card';
+            thanks.innerHTML = `
+              <div class="header">
+                <div class="app-name">${currentLang === 'id' ? 'Notifikasi' : 'Notification'}</div>
+                <div class="time">${currentLang === 'id' ? 'Sekarang' : 'Now'}</div>
+              </div>
+              <div class="title">${currentLang === 'id' ? 'Pesan Terakhir' : 'Final Message'}</div>
+              <div class="message">${currentLang === 'id' ? 'Terimakasih sudah membaca sampai selesai bu 🙏' : 'Thank you for reading until the end Ma\'am 🙏'}</div>
+              <div class="actions">
+                <button class="btn end" id="endBtn">End</button>
+              </div>
+            `;
+            container.appendChild(thanks);
+            document.getElementById('endBtn').addEventListener('click', ()=>{ window.close(); history.back(); });
+          },500);
+        });
+      }
+    }
+
+    showNotification(currentIndex);
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      if(document.body.classList.contains('dark')){
+        themeToggle.textContent = '🌙Light Mode';
+      } else {
+        themeToggle.textContent = '🌞Dark Mode';
+      }
+    });
+
+    // Language toggle
+    const langToggle = document.getElementById('langToggle');
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      langToggle.textContent = currentLang.toUpperCase();
+      showNotification(currentIndex);
+    });
+  </script>
+</body>
+</html>
